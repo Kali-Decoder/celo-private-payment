@@ -1,0 +1,197 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["redsand"]
+}
+
+enum PaymentStatus {
+  PENDING
+  ACTIVE
+  RECEIVED
+  TRANSFERRED
+  REDEEMED
+
+  @@schema("redsand")
+}
+
+enum OwnershipStatus {
+  PENDING
+  VERIFIED
+  CLOSED
+
+  @@schema("redsand")
+}
+
+enum PrivacyStatus {
+  PROTECTED
+  REVEALED
+
+  @@schema("redsand")
+}
+
+enum ActivityTone {
+  MINT
+  DEPOSIT
+  TRANSFER
+  REDEEM
+  RECEIVED
+
+  @@schema("redsand")
+}
+
+enum NotificationCategory {
+  MINTING
+  TRANSFERS
+  REDEMPTIONS
+  SYSTEM
+
+  @@schema("redsand")
+}
+
+enum NotificationState {
+  COMPLETED
+  ACTION
+  PROGRESS
+  FAILED
+  INFO
+
+  @@schema("redsand")
+}
+
+model User {
+  id               String   @id @default(cuid())
+  wallet           String   @unique
+  username         String   @unique
+  redsandPublicKey String
+  /** Linked X handle (no @), from Privy Twitter OAuth. */
+  twitterUsername  String?  @unique
+  /** Privy DID for the linked Twitter session. */
+  privyDid         String?
+  /** Twitter subject id from Privy. */
+  twitterSubject   String?  @unique
+  /** Dashboard profile */
+  displayName      String?
+  email            String?
+  /** Notification channel + event prefs (JSON). */
+  notificationPrefs Json     @default("{}")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  receivedNotes    Note[]          @relation("RecipientNotes")
+  sentNotes        Note[]          @relation("SenderNotes")
+  ownedPayments    Payment[]       @relation("PaymentOwner")
+  createdPayments  Payment[]       @relation("PaymentCreator")
+  activity         ActivityEvent[]
+  notifications    Notification[]
+
+  @@schema("redsand")
+}
+
+model Note {
+  id                String   @id @default(cuid())
+  recipientId       String
+  recipient         User     @relation("RecipientNotes", fields: [recipientId], references: [id])
+  senderId          String?
+  sender            User?    @relation("SenderNotes", fields: [senderId], references: [id])
+  commitment        String
+  encryptedPayload  String
+  claimed           Boolean  @default(false)
+  /** Withdraw tx hash (set when claimed). */
+  claimTxHash       String?
+  /** Deposit tx hash (set at send). */
+  depositTxHash     String?
+  /** Human USDC amount for history UI (e.g. "10" or "1.5"). */
+  amount            String?
+  /** Token symbol at send time (USDC, EURC, cirBTC). */
+  tokenSymbol       String?
+  /** Recipient username snapshot at send time. */
+  recipientUsername String?
+  createdAt         DateTime @default(now())
+
+  @@index([recipientId])
+  @@index([senderId])
+  @@index([commitment])
+  @@schema("redsand")
+}
+
+/** Payment NFT / certificate tracked for the dashboard. */
+model Payment {
+  id              String          @id @default(cuid())
+  /** Human-facing id e.g. RSP-0012 */
+  paymentId       String          @unique
+  /** On-chain token id once minted, e.g. "4921" */
+  tokenId         String?
+  /** On-chain vault deposit id (uint as string) */
+  depositId       String?
+  status          PaymentStatus   @default(PENDING)
+  ownership       OwnershipStatus @default(PENDING)
+  privacy         PrivacyStatus   @default(PROTECTED)
+  network         String          @default("Celo Sepolia")
+  amount          String?
+  tokenSymbol     String?         @default("USDC")
+  commitment      String?
+  depositTxHash   String?
+  mintTxHash      String?
+  transferTxHash  String?
+  redeemTxHash    String?
+  /** Optional encrypted private note (ciphertext). */
+  encryptedNote   String?
+  ownerId         String
+  owner           User            @relation("PaymentOwner", fields: [ownerId], references: [id])
+  creatorId       String
+  creator         User            @relation("PaymentCreator", fields: [creatorId], references: [id])
+  issuedAt        DateTime        @default(now())
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  activity        ActivityEvent[]
+  notifications   Notification[]
+
+  @@index([ownerId, status])
+  @@index([creatorId])
+  @@index([commitment])
+  @@index([tokenId])
+  @@index([depositId])
+  @@schema("redsand")
+}
+
+model ActivityEvent {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paymentId String?
+  payment   Payment?     @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  tone      ActivityTone
+  title     String
+  meta      String
+  txHash    String?
+  createdAt DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([paymentId])
+  @@schema("redsand")
+}
+
+model Notification {
+  id         String               @id @default(cuid())
+  userId     String
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paymentId  String?
+  payment    Payment?             @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  title      String
+  body       String
+  category   NotificationCategory @default(SYSTEM)
+  state      NotificationState    @default(INFO)
+  stateLabel String?
+  ref        String?
+  unread     Boolean              @default(true)
+  createdAt  DateTime             @default(now())
+
+  @@index([userId, unread, createdAt])
+  @@index([paymentId])
+  @@schema("redsand")
+}
