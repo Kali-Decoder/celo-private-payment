@@ -83,6 +83,14 @@ export async function migrate(): Promise<void> {
     INSERT INTO sync_state (id, last_processed_block, last_root, tree_depth, updated_at)
     VALUES ('singleton', 0, NULL, 20, NOW())
     ON CONFLICT (id) DO NOTHING;
+
+    -- Version 1 used a wrong Deposit event signature and skipped every deposit.
+    -- Rescan once from START_BLOCK; deposits already stored are ignored.
+    ALTER TABLE sync_state
+      ADD COLUMN IF NOT EXISTS event_version INTEGER NOT NULL DEFAULT 1;
+    UPDATE sync_state
+      SET last_processed_block = 0, event_version = 2
+      WHERE event_version < 2;
   `);
 
   console.log("[db] PostgreSQL tables + indexes + sync_state ready");

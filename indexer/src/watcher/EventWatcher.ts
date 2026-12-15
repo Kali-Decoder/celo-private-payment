@@ -1,12 +1,8 @@
 import type {PublicClient} from "viem";
-import {parseAbiItem} from "viem";
+import {depositEvent} from "../blockchain/Vault.js";
 import {config} from "../config/index.js";
 import type {DepositEvent} from "../types/index.js";
 import type {DepositSource} from "../goldsky/GoldskyDepositSource.js";
-
-const depositEvent = parseAbiItem(
-  "event Deposit(bytes32 indexed commitment, uint32 indexed leafIndex, address indexed token, uint256 depositId, uint256 tokenId)"
-);
 
 /**
  * Polls Vault Deposit events via eth_getLogs (RPC fallback).
@@ -40,16 +36,20 @@ export class RpcDepositSource implements DepositSource {
       ) {
         continue;
       }
-      const {commitment, leafIndex, token} = log.args;
-      if (commitment == null || leafIndex == null || token == null) {
+      const {commitment, leafIndex, token, amount} = log.args;
+      if (
+        commitment == null ||
+        leafIndex == null ||
+        token == null ||
+        amount == null
+      ) {
         continue;
       }
       events.push({
         commitment,
         leafIndex: Number(leafIndex),
         token,
-        // Amount is private on-chain; placeholder for DB schema compatibility.
-        amount: 0n,
+        amount,
         blockNumber: Number(log.blockNumber),
         blockHash: log.blockHash,
         txHash: log.transactionHash,

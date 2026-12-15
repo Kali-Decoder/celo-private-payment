@@ -16,6 +16,8 @@ import {GoldskyRootSource} from "../goldsky/GoldskyRootSource.js";
 import {RpcDepositSource} from "../watcher/EventWatcher.js";
 import type {DepositEvent, WitnessResponse} from "../types/index.js";
 
+const CATCH_UP_DELAY_MS = 100;
+
 /**
  * Core loop: hydrate tree → ingest deposits (Goldsky or RPC) → confirmations →
  * insert leaf → post root → serve witnesses.
@@ -112,8 +114,12 @@ export class SyncService {
     }
   }
 
-  async tick(): Promise<{ingested: number; finalized: number}> {
-    if (this.tickBusy) return {ingested: 0, finalized: 0};
+  async tick(): Promise<{
+    ingested: number;
+    finalized: number;
+    behind: boolean;
+  }> {
+    if (this.tickBusy) return {ingested: 0, finalized: 0, behind: false};
     this.tickBusy = true;
     try {
       const latest = await this.source.latestBlock();
@@ -147,7 +153,7 @@ export class SyncService {
       }
 
       const finalized = await this.finalizeUpTo(latest - config.confirmations);
-      return {ingested, finalized};
+      return {ingested, finalized, behind: to < latest};
     } finally {
       this.tickBusy = false;
     }
@@ -230,8 +236,11 @@ export class SyncService {
 
   private async loop(): Promise<void> {
     while (this.running) {
+      let delay = config.pollIntervalMs;
       try {
-        const {ingested, finalized} = await this.tick();
+        const {ingested, finalized, behind} = await this.tick();
+        // Catch up on old blocks quickly; poll normally once at the chain head.
+        if (behind) delay = Math.min(delay, CATCH_UP_DELAY_MS);
         if (ingested || finalized) {
           console.log(`[sync] tick ingested=${ingested} finalized=${finalized}`);
         }
@@ -242,7 +251,7 @@ export class SyncService {
         );
       }
       await new Promise<void>((resolve) => {
-        this.timer = setTimeout(resolve, config.pollIntervalMs);
+        this.timer = setTimeout(resolve, delay);
       });
     }
   }
