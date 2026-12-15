@@ -1,3 +1,4 @@
+import {withAttribution} from "@celo/attribution-tags";
 import {
   createPublicClient,
   createWalletClient,
@@ -8,6 +9,9 @@ import {
 import {privateKeyToAccount} from "viem/accounts";
 import {config} from "../config/index.js";
 import {merkleRootManagerAbi} from "./Vault.js";
+
+/** App code registered with Prezenti / Celo (same as client/src/lib/attribution.ts). */
+const ATTRIBUTION_CODE = "envelope";
 
 function chain() {
   return {
@@ -46,7 +50,7 @@ export class RootPoster {
       account: this.account,
       chain: chain(),
       transport: http(config.rpcUrl),
-    });
+    }).extend(withAttribution(ATTRIBUTION_CODE));
   }
 
   async isKnownRoot(root: Hex): Promise<boolean> {

@@ -1,0 +1,135 @@
+/* ── Transfer payment modal ── */
+
+.tf-back-icon {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  padding: 0 0.15rem 0 0;
+  line-height: 1;
+}
+
+.tf-back-icon:hover {
+  color: var(--text);
+}
+
+.tf-asset {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 1rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #161210;
+}
+
+.tf-asset__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(92, 184, 122, 0.12);
+  color: var(--ok);
+  flex-shrink: 0;
+}
+
+.tf-asset__id {
+  margin: 0.25rem 0 0.2rem;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tf-asset__sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.tf-recipient {
+  max-width: 62%;
+  text-align: right;
+  word-break: break-all;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.tf-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.tf-msg svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ok);
+}
+
+.tf-warn {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(224, 112, 112, 0.35);
+  background: rgba(224, 112, 112, 0.08);
+  color: #e89090;
+}
+
+.tf-warn strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.tf-warn p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.tf-wallet-mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: #161210;
+  color: var(--text);
+}
+
+.tf-progress span {
+  background: linear-gradient(90deg, transparent, #7eb0ff, #b39bff, transparent);
+}
+
+.tf-transferred {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(217, 130, 91, 0.45);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tf-note {
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #161210;
+}
+
+.tf-note p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}

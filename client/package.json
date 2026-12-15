@@ -1,0 +1,33 @@
+{
+  "name": "@redsand/client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Envelope frontend — WalletConnect + Celo Sepolia deposit/redeem UI",
+  "scripts": {
+    "dev": "next dev",
+    "sdk:build": "pnpm --dir ../sdk install --ignore-workspace && pnpm --dir ../sdk build",
+    "prebuild": "pnpm run sdk:build",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@celo/attribution-tags": "^0.7.0",
+    "@redsand/sdk": "link:../sdk",
+    "@tanstack/react-query": "^5.101.4",
+    "@wagmi/connectors": "^6.2.0",
+    "@walletconnect/ethereum-provider": "~2.21.1",
+    "next": "15",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "viem": "^2.55.5",
+    "wagmi": "^2.19.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.8.3"
+  }
+}

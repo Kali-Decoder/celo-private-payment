@@ -1,0 +1,97 @@
+/* ── Envelope design tokens ── */
+/* Type scale matched to frontpage Figma (desktop @ 1440) */
+
+:root {
+  /* Surfaces */
+  --bg: #0d0806;
+  --bg-elevated: #12100e;
+  --bg-card: #1a120e;
+  --bg-card-hover: #211814;
+
+  /* Borders */
+  --line: #2a221c;
+  --line-subtle: #1f1914;
+  --line-strong: #3d322a;
+
+  /* Text */
+  --text: #ffffff;
+  --text-muted: #a09890;
+  --text-dim: #6e655c;
+
+  /* Primary accent — copper */
+  --primary: #d9825b;
+  --primary-hover: #e4926c;
+  --primary-muted: rgba(217, 130, 91, 0.14);
+  --primary-glow: rgba(217, 130, 91, 0.28);
+  --on-primary: #140e0a;
+
+  /* Semantic */
+  --ok: #5cb87a;
+  --ok-muted: rgba(92, 184, 122, 0.12);
+  --err: #e07070;
+  --warn: #d4a017;
+  --eth: #6ea8ff;
+  --celo: #fcff52;
+  --usdc: #4db8a8;
+
+  /* Typography */
+  --font: "Sora", "Segoe UI", sans-serif;
+  --font-display: "Sora", "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Absolute sizes — tightened for a sleeker UI */
+  --fs-label: 11px;
+  --fs-nav: 13px;
+  --fs-body: 14px;
+  --fs-body-lg: 15px;
+  --fs-card-title: 15px;
+  --fs-step-title: 16px;
+  --fs-btn: 13px;
+  --fs-brand: 14px;
+  --fs-h2: 32px;
+  --fs-h2-lg: 36px;
+  --fs-cta: 36px;
+  --fs-hero: 56px;
+  --fs-hero-lg: 68px;
+  --fs-footer: 11px;
+
+  /* Fluid wrappers */
+  --text-xs: var(--fs-label);
+  --text-sm: var(--fs-nav);
+  --text-base: var(--fs-body);
+  --text-lg: var(--fs-body-lg);
+  --text-xl: var(--fs-step-title);
+  --text-2xl: clamp(1.4rem, 2.4vw, var(--fs-h2));
+  --text-3xl: clamp(1.55rem, 2.8vw, var(--fs-h2-lg));
+  --text-4xl: clamp(1.7rem, 3vw, var(--fs-cta));
+  --text-hero: clamp(2.35rem, 5vw, var(--fs-hero-lg));
+
+  --leading-tight: 1.12;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+  --tracking-label: 0.12em;
+  --tracking-tight: -0.02em;
+  --tracking-hero: -0.025em;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 5rem;
+  --space-9: 7.5rem;
+
+  --container: 1120px;
+  --container-pad: clamp(1.25rem, 4vw, 2rem);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --header-h: 64px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: 0 0 0 1px var(--line);
+}

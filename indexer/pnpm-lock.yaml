@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@celo/attribution-tags':
+        specifier: ^0.7.0
+        version: 0.7.0(typescript@5.8.3)(viem@2.55.5(typescript@5.8.3))
       '@redsand/sdk':
         specifier: link:../sdk
         version: link:../sdk
@@ -40,6 +43,15 @@ packages:
 
   '@adraffy/ens-normalize@1.11.1':
     resolution: {integrity: sha512-nhCBV3quEgesuf7c7KYfperqSS14T8bYuvJ8PcLJp6znkZpFc0AuW4qBtr8eKVyPPe/8RSr7sglCWPU5eaxwKQ==}
+
+  '@celo/attribution-tags@0.7.0':
+    resolution: {integrity: sha512-wZWC7zS1t+428nx5GtEpl/vgvR6O/xRR48b2JwfamW9uYFkvXt+i7Zoh9Hz/oYH7vq0/ZYUGMJBNb3+zmroC0Q==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      viem: ^2
+    peerDependenciesMeta:
+      viem:
+        optional: true
 
   '@esbuild/aix-ppc64@0.28.1':
     resolution: {integrity: sha512-Svl7tq8k/08+p6CXPpRjQ1fKX+1odH/BQbb48fV6fj3CWHhsoIOoY87w1oHXm0qEpkIK3ZfVgp0hed3XBXzXMQ==}
@@ -525,6 +537,15 @@ packages:
 snapshots:
 
   '@adraffy/ens-normalize@1.11.1': {}
+
+  '@celo/attribution-tags@0.7.0(typescript@5.8.3)(viem@2.55.5(typescript@5.8.3))':
+    dependencies:
+      ox: 0.14.31(typescript@5.8.3)
+    optionalDependencies:
+      viem: 2.55.5(typescript@5.8.3)
+    transitivePeerDependencies:
+      - typescript
+      - zod
 
   '@esbuild/aix-ppc64@0.28.1':
     optional: true

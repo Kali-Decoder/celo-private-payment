@@ -1,0 +1,162 @@
+/* ── Envelope logo mark ── */
+
+.envelope-logo {
+  display: block;
+  flex-shrink: 0;
+  color: var(--primary);
+  overflow: visible;
+}
+
+.envelope-logo__panel {
+  fill: currentColor;
+}
+
+.envelope-logo__flap {
+  transform-origin: 50% 0%;
+  transform-box: fill-box;
+}
+
+/* Nav / compact marks use a softer cream so they read on dark chrome */
+.brand .envelope-logo,
+.dash-sidebar__brand .envelope-logo,
+.connect-gate__brand .envelope-logo,
+.docs-topbar .envelope-logo,
+.site-footer__logo .envelope-logo {
+  color: #e8d4c4;
+}
+
+.brand:hover .envelope-logo,
+.dash-sidebar__brand:hover .envelope-logo,
+.site-footer__logo:hover .envelope-logo {
+  color: var(--primary);
+}
+
+.brand:hover .envelope-logo__flap,
+.dash-sidebar__brand:hover .envelope-logo__flap {
+  animation: envelope-flap-lift 0.55s var(--ease) both;
+}
+
+/* Hero mark — larger copper, soft float + flap breathe */
+.envelope-logo--hero {
+  color: var(--primary);
+  filter: drop-shadow(0 12px 28px rgba(217, 130, 91, 0.22));
+}
+
+.envelope-logo--float {
+  animation: envelope-float 5.5s ease-in-out infinite;
+}
+
+.envelope-logo--flap .envelope-logo__flap {
+  animation: envelope-flap-breathe 4.2s ease-in-out infinite;
+}
+
+.envelope-logo--float.envelope-logo--flap {
+  animation: envelope-float 5.5s ease-in-out infinite;
+}
+
+.envelope-logo--float.envelope-logo--flap .envelope-logo__flap {
+  animation: envelope-flap-breathe 4.2s ease-in-out infinite;
+}
+
+@keyframes envelope-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes envelope-flap-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(1.5px) scaleY(0.96);
+  }
+}
+
+@keyframes envelope-flap-lift {
+  0% {
+    transform: translateY(0) scaleY(1);
+  }
+  45% {
+    transform: translateY(-2px) scaleY(1.04);
+  }
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+/* Hero brand cluster */
+.hero__brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.35rem;
+  animation: hero-brand-in 0.9s var(--ease) both;
+}
+
+.hero__brand-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #e8d4c4;
+  line-height: 1;
+}
+
+@keyframes hero-brand-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Staggered step cards */
+.how-step {
+  animation: how-step-in 0.7s var(--ease) both;
+}
+
+.how-step:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.how-step:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.how-step:nth-child(3) {
+  animation-delay: 0.25s;
+}
+.how-step:nth-child(4) {
+  animation-delay: 0.35s;
+}
+
+@keyframes how-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-logo--float,
+  .envelope-logo--flap .envelope-logo__flap,
+  .envelope-logo--float.envelope-logo--flap .envelope-logo__flap,
+  .brand:hover .envelope-logo__flap,
+  .hero__brand,
+  .how-step {
+    animation: none !important;
+  }
+}
