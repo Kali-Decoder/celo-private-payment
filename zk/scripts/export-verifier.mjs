@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Export snarkjs Solidity verifier and wrap it as Redsand IVerifier-compatible
+ * Export snarkjs Solidity verifier and wrap it as Envelope IVerifier-compatible
  * adapter at hardhat-contracts/contracts/verifiers/WithdrawVerifier.sol + Groth16Verifier.sol
  */
 import {execSync} from "node:child_process";
@@ -42,7 +42,7 @@ import {IVerifier} from "../interfaces/IVerifier.sol";
 import {Groth16Verifier} from "./Groth16Verifier.sol";
 
 /// @title WithdrawVerifier
-/// @notice Adapts snarkjs Groth16Verifier to Redsand's IVerifier interface.
+/// @notice Adapts snarkjs Groth16Verifier to Envelope's IVerifier interface.
 /// @dev Public input order (LOCKED):
 ///      [root, nullifier, recipientDigest, amount, tokenHash]
 contract WithdrawVerifier is IVerifier {

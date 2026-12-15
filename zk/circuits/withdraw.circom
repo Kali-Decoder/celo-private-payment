@@ -1,6 +1,6 @@
 pragma circom 2.0.0;
 
-// Redsand withdraw circuit — Groth16 / BN254, Poseidon-Merkle membership + nullifier.
+// Envelope withdraw circuit — Groth16 / BN254, Poseidon-Merkle membership + nullifier.
 //
 // Proof statement:
 //   prover knows `secret` such that:

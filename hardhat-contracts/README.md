@@ -1,4 +1,4 @@
-# Redsand · hardhat-contracts
+# Envelope · hardhat-contracts
 
 Solidity + ZK stack for **private payments via claim NFTs** on **Celo Sepolia**.
 
@@ -8,7 +8,7 @@ Solidity + ZK stack for **private payments via claim NFTs** on **Celo Sepolia**.
 Any supported ERC-20 (USDC / USDT / DAI / custom)
         │ approve + depositTo
         ▼
-     Redsand Vault  (locks cleartext ERC-20)
+     Envelope Vault  (locks cleartext ERC-20)
         │
    ┌────┴────┐
  ZK note   PaymentNFT  ←── transfer NFT to recipient
@@ -145,7 +145,7 @@ import {
   generateProof,
   encodeProof,
   buildRedemptionProofArgs,
-} from "@redsand/sdk";
+} from "@envelope/sdk";
 ```
 
 ---

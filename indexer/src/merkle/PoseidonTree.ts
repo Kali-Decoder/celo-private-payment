@@ -1,8 +1,8 @@
-import {frToBytes32, MerkleTree, type Fr} from "@redsand/sdk";
+import {frToBytes32, MerkleTree, type Fr} from "@envelope/sdk";
 import type {WitnessResponse} from "../types/index.js";
 
 /**
- * Canonical Poseidon Merkle tree for Redsand deposits.
+ * Canonical Poseidon Merkle tree for Envelope deposits.
  * Leaves MUST be inserted in on-chain leafIndex order — never reordered.
  */
 export class PoseidonTree {

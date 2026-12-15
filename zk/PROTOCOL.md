@@ -1,4 +1,4 @@
-# Redsand ZK Protocol (EVM · Celo Sepolia)
+# Envelope ZK Protocol (EVM · Celo Sepolia)
 
 Status: Vault + claim NFT on Option B Poseidon Merkle. Cleartext ERC-20 deposits
 (no FHE / confidential wrappers). Matches `hardhat-contracts/contracts/Vault.sol` + `IVerifier`.

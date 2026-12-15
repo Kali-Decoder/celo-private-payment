@@ -14,21 +14,21 @@ export async function authRoutes(app: FastifyInstance) {
     "/auth/message",
     async (
       req: FastifyRequest<{
-        Querystring: {wallet?: string; username?: string; redsandPublicKey?: string};
+        Querystring: {wallet?: string; username?: string; envelopePublicKey?: string};
       }>,
       reply
     ) => {
-      const {wallet, username, redsandPublicKey} = req.query;
-      if (!wallet || !username || !redsandPublicKey) {
+      const {wallet, username, envelopePublicKey} = req.query;
+      if (!wallet || !username || !envelopePublicKey) {
         return reply
           .code(400)
-          .send({error: "wallet_username_redsandPublicKey_required"});
+          .send({error: "wallet_username_envelopePublicKey_required"});
       }
       return {
         message: authMessage({
           wallet,
           username: username.replace(/^@/, ""),
-          redsandPublicKey,
+          envelopePublicKey,
         }),
       };
     }

@@ -7,7 +7,7 @@ const KEY_RE = /^(0x)?[0-9a-fA-F]{64}$/;
 
 const jwtSecret = () =>
   new TextEncoder().encode(
-    process.env.JWT_SECRET || "change-me-redsand-hackathon-secret"
+    process.env.JWT_SECRET || "change-me-envelope-hackathon-secret"
   );
 const jwtTtlHours = () => Number(process.env.JWT_TTL_HOURS || "72");
 
@@ -20,7 +20,7 @@ export interface AuthTokenPayload {
 export interface WalletAuthBody {
   wallet: string;
   username: string;
-  redsandPublicKey: string;
+  envelopePublicKey: string;
   signature: `0x${string}`;
 }
 
@@ -28,16 +28,16 @@ export interface WalletAuthBody {
 export function authMessage(params: {
   wallet: string;
   username: string;
-  redsandPublicKey: string;
+  envelopePublicKey: string;
 }): string {
   const wallet = params.wallet.toLowerCase();
   const username = params.username.toLowerCase().replace(/^@/, "");
-  const redsandPublicKey = normalizeKey(params.redsandPublicKey).toLowerCase();
+  const envelopePublicKey = normalizeKey(params.envelopePublicKey).toLowerCase();
   return [
-    "Redsand Auth",
+    "Envelope Auth",
     `Wallet: ${wallet}`,
     `Username: ${username}`,
-    `RedsandKey: ${redsandPublicKey}`,
+    `EnvelopeKey: ${envelopePublicKey}`,
   ].join("\n");
 }
 
@@ -68,7 +68,7 @@ export async function verifyToken(token: string): Promise<AuthTokenPayload> {
 export async function walletAuth(body: WalletAuthBody) {
   const walletRaw = body.wallet?.trim();
   const username = body.username?.trim().toLowerCase().replace(/^@/, "");
-  const redsandPublicKey = normalizeKey(body.redsandPublicKey);
+  const envelopePublicKey = normalizeKey(body.envelopePublicKey);
   const signature = body.signature;
 
   if (!walletRaw || !isAddress(walletRaw)) {
@@ -77,15 +77,15 @@ export async function walletAuth(body: WalletAuthBody) {
   if (!username || !USERNAME_RE.test(username)) {
     throw httpError(400, "invalid_username");
   }
-  if (!redsandPublicKey || !KEY_RE.test(redsandPublicKey)) {
-    throw httpError(400, "invalid_redsand_public_key");
+  if (!envelopePublicKey || !KEY_RE.test(envelopePublicKey)) {
+    throw httpError(400, "invalid_envelope_public_key");
   }
   if (!signature?.startsWith("0x")) {
     throw httpError(400, "invalid_signature");
   }
 
   const wallet = getAddress(walletRaw);
-  const message = authMessage({wallet, username, redsandPublicKey});
+  const message = authMessage({wallet, username, envelopePublicKey});
 
   const ok = await verifyMessage({
     address: wallet,
@@ -111,10 +111,10 @@ export async function walletAuth(body: WalletAuthBody) {
     create: {
       wallet: wallet.toLowerCase(),
       username,
-      redsandPublicKey: redsandPublicKey.toLowerCase(),
+      envelopePublicKey: envelopePublicKey.toLowerCase(),
     },
     update: {
-      redsandPublicKey: redsandPublicKey.toLowerCase(),
+      envelopePublicKey: envelopePublicKey.toLowerCase(),
     },
   });
 
@@ -131,7 +131,7 @@ export function publicUser(user: {
   id: string;
   wallet: string;
   username: string;
-  redsandPublicKey: string;
+  envelopePublicKey: string;
   twitterUsername?: string | null;
   createdAt?: Date;
 }) {
@@ -139,7 +139,7 @@ export function publicUser(user: {
     id: user.id,
     wallet: user.wallet,
     username: user.username,
-    redsandPublicKey: user.redsandPublicKey,
+    envelopePublicKey: user.envelopePublicKey,
     twitterUsername: user.twitterUsername ?? null,
     createdAt: user.createdAt,
   };

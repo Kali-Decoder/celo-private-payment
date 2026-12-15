@@ -23,7 +23,7 @@ import {
   loginWithWallet,
 } from "@/lib/api";
 
-export const WALLET_DISCONNECTED_EVENT = "redsand:wallet-disconnected";
+export const WALLET_DISCONNECTED_EVENT = "envelope:wallet-disconnected";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -145,11 +145,11 @@ export function AuthProvider({children}: {children: ReactNode}) {
     const promise = (async (): Promise<AuthUser> => {
       try {
         const username = defaultUsername(address);
-        const redsandPublicKey = getOrCreateEnvelopeKey(address);
+        const envelopePublicKey = getOrCreateEnvelopeKey(address);
         const message = await fetchAuthMessage({
           wallet: address,
           username,
-          redsandPublicKey,
+          envelopePublicKey,
         });
         if (signedOutRef.current || gen !== authGenRef.current) {
           throw new Error("Signed out");
@@ -161,7 +161,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
         const {token: nextToken, user: nextUser} = await loginWithWallet({
           wallet: address,
           username,
-          redsandPublicKey,
+          envelopePublicKey,
           signature,
         });
         if (signedOutRef.current || gen !== authGenRef.current) {
@@ -206,7 +206,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
     setToken(null);
 
     if (typeof window !== "undefined") {
-      sessionStorage.setItem("redsand.manual-disconnect", "1");
+      sessionStorage.setItem("envelope.manual-disconnect", "1");
       window.dispatchEvent(new Event(WALLET_DISCONNECTED_EVENT));
       try {
         localStorage.removeItem("wagmi.store");

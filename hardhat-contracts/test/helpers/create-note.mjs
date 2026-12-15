@@ -2,7 +2,7 @@
  * ESM helper for Hardhat e2e-flow.ts.
  *
  * Why a separate file?
- *   Hardhat runs TypeScript as CommonJS. @redsand/sdk is ESM-only, so we
+ *   Hardhat runs TypeScript as CommonJS. @envelope/sdk is ESM-only, so we
  *   cannot `import` it from e2e-flow.ts. This helper runs under native Node ESM.
  *
  * Env:

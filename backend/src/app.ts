@@ -40,7 +40,7 @@ export async function buildApp() {
     }
   });
 
-  app.get("/health", async () => ({ok: true, service: "redsand-backend"}));
+  app.get("/health", async () => ({ok: true, service: "envelope-backend"}));
 
   await authRoutes(app);
   await usersRoutes(app);

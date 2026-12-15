@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Redsand withdraw circuit end-to-end (BN254 / Ethereum Groth16):
+# Build Envelope withdraw circuit end-to-end (BN254 / Ethereum Groth16):
 #   compile → powers of tau → Groth16 setup → export vk → test proof → Verifier.sol
 #
 # Tracked (safe to commit):
@@ -50,7 +50,7 @@ PTAU="$ART/pot${POT_POWER}_final.ptau"
 if [ ! -f "$PTAU" ]; then
   "$SNARKJS" powersoftau new bn128 "$POT_POWER" "$ART/pot${POT_POWER}_0.ptau" -v
   "$SNARKJS" powersoftau contribute "$ART/pot${POT_POWER}_0.ptau" "$ART/pot${POT_POWER}_1.ptau" \
-    --name="redsand-withdraw" -v -e="$(date +%s%N)redsandentropy"
+    --name="envelope-withdraw" -v -e="$(date +%s%N)envelopeentropy"
   "$SNARKJS" powersoftau prepare phase2 "$ART/pot${POT_POWER}_1.ptau" "$PTAU" -v
   rm -f "$ART/pot${POT_POWER}_0.ptau" "$ART/pot${POT_POWER}_1.ptau"
   echo "generated $PTAU"
@@ -65,7 +65,7 @@ if [ -f "$ZKEY" ] && [ "${FORCE_SETUP:-0}" != "1" ]; then
 else
   "$SNARKJS" groth16 setup "$ART/withdraw.r1cs" "$PTAU" "$ART/withdraw_0.zkey"
   "$SNARKJS" zkey contribute "$ART/withdraw_0.zkey" "$ZKEY" \
-    --name="redsand-withdraw" -v -e="$(date +%s%N)redsandzkey"
+    --name="envelope-withdraw" -v -e="$(date +%s%N)envelopezkey"
   rm -f "$ART/withdraw_0.zkey"
 fi
 

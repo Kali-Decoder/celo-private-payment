@@ -5,7 +5,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-  schemas  = ["redsand"]
+  schemas  = ["envelope"]
 }
 
 enum PaymentStatus {
@@ -15,7 +15,7 @@ enum PaymentStatus {
   TRANSFERRED
   REDEEMED
 
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 enum OwnershipStatus {
@@ -23,14 +23,14 @@ enum OwnershipStatus {
   VERIFIED
   CLOSED
 
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 enum PrivacyStatus {
   PROTECTED
   REVEALED
 
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 enum ActivityTone {
@@ -40,7 +40,7 @@ enum ActivityTone {
   REDEEM
   RECEIVED
 
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 enum NotificationCategory {
@@ -49,7 +49,7 @@ enum NotificationCategory {
   REDEMPTIONS
   SYSTEM
 
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 enum NotificationState {
@@ -59,14 +59,14 @@ enum NotificationState {
   FAILED
   INFO
 
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 model User {
   id               String   @id @default(cuid())
   wallet           String   @unique
   username         String   @unique
-  redsandPublicKey String
+  envelopePublicKey String
   /** Linked X handle (no @), from Privy Twitter OAuth. */
   twitterUsername  String?  @unique
   /** Privy DID for the linked Twitter session. */
@@ -88,7 +88,7 @@ model User {
   activity         ActivityEvent[]
   notifications    Notification[]
 
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 model Note {
@@ -115,7 +115,7 @@ model Note {
   @@index([recipientId])
   @@index([senderId])
   @@index([commitment])
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 /** Payment NFT / certificate tracked for the dashboard. */
@@ -156,7 +156,7 @@ model Payment {
   @@index([commitment])
   @@index([tokenId])
   @@index([depositId])
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 model ActivityEvent {
@@ -173,7 +173,7 @@ model ActivityEvent {
 
   @@index([userId, createdAt])
   @@index([paymentId])
-  @@schema("redsand")
+  @@schema("envelope")
 }
 
 model Notification {
@@ -193,5 +193,5 @@ model Notification {
 
   @@index([userId, unread, createdAt])
   @@index([paymentId])
-  @@schema("redsand")
+  @@schema("envelope")
 }

@@ -10,7 +10,7 @@ import {
   useWriteContract,
 } from "wagmi";
 import {formatUnits, isAddress, parseEventLogs, parseUnits, zeroAddress} from "viem";
-import {createNote, frToBytes32, noteToJSON} from "@redsand/sdk";
+import {createNote, frToBytes32, noteToJSON} from "@envelope/sdk";
 import {erc20Abi, vaultAbi} from "@/abi/contracts";
 import {ATTRIBUTION_SUFFIX} from "@/lib/attribution";
 import {useAuth} from "@/components/AuthProvider";

@@ -81,7 +81,7 @@ async function main() {
     );
   }
 
-  console.log(`\n=== Redsand E2E (${network} / chainId ${cid}) ===`);
+  console.log(`\n=== Envelope E2E (${network} / chainId ${cid}) ===`);
   console.log(`Deployer: ${deployer.address}`);
   console.log(`Vault:    ${vaultAddr}`);
   console.log(`NFT:      ${nftAddr}`);

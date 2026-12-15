@@ -1,4 +1,4 @@
-# Redsand Backend
+# Envelope Backend
 
 API for wallet auth, username resolution, encrypted notes, and **dashboard**
 data (payments, activity, notifications, settings).
@@ -32,8 +32,8 @@ certificate metadata and user activity so the dashboard can render.
 |--------|------|------|---------|
 | POST | `/auth/wallet` | no | Register / login via personal_sign |
 | GET | `/auth/message` | no | Preview the message to sign |
-| GET | `/users/wallet/:wallet` | no | Resolve wallet → username + redsandPublicKey |
-| GET | `/users/:username` | no | Resolve `@name` → wallet + redsandPublicKey |
+| GET | `/users/wallet/:wallet` | no | Resolve wallet → username + envelopePublicKey |
+| GET | `/users/:username` | no | Resolve `@name` → wallet + envelopePublicKey |
 | POST | `/users/me/twitter` | yes | Link Twitter via Privy |
 | DELETE | `/users/me/twitter` | yes | Unlink Twitter |
 | POST | `/notes` | yes | Store encrypted note for a recipient |
@@ -58,7 +58,7 @@ Join key with the indexer remains `commitment` / deposit tx hash when provided.
 ```bash
 cd backend
 # Create DB first, e.g.:
-#   createdb redsand
+#   createdb envelope
 pnpm install --ignore-workspace
 cp .env.example .env   # set DATABASE_URL to your Postgres
 pnpm db:generate
@@ -74,23 +74,23 @@ pnpm dev
 | **Root Directory** | `backend` |
 | **Build Command** | `npx --yes pnpm@9 install --ignore-workspace --prod=false && npx --yes pnpm@9 db:generate` |
 | **Start Command** | `npx --yes pnpm@9 start` |
-| **Env** | `DATABASE_URL=postgresql://…/postgre_redsand` (shared OK — backend uses schema `redsand`, indexer uses `public`) |
+| **Env** | `DATABASE_URL=postgresql://…/postgre_envelope` (shared OK — backend uses schema `envelope`, indexer uses `public`) |
 
-Link a Render Postgres addon (or set `DATABASE_URL` yourself). Backend tables live in PostgreSQL schema **`redsand`** so `db push` will **not** drop indexer tables (`sync_state`, `deposits`, …) in `public`.
+Link a Render Postgres addon (or set `DATABASE_URL` yourself). Backend tables live in PostgreSQL schema **`envelope`** so `db push` will **not** drop indexer tables (`sync_state`, `deposits`, …) in `public`.
 
 Do **not** put `db:push` in Build Command — `pnpm start` runs it at boot.
 
-Ideal: separate databases (`redsand` + `redsand_indexer`). If you share one instance, the `redsand` schema isolation is required.
+Ideal: separate databases (`envelope` + `envelope_indexer`). If you share one instance, the `envelope` schema isolation is required.
 
 ## Auth flow (frontend)
 
 ```ts
 const username = "alice";
-const redsandPublicKey = "0x" + "..."; // 32-byte hex
+const envelopePublicKey = "0x" + "..."; // 32-byte hex
 const wallet = address;
 
 const { message } = await fetch(
-  `/auth/message?wallet=${wallet}&username=${username}&redsandPublicKey=${redsandPublicKey}`
+  `/auth/message?wallet=${wallet}&username=${username}&envelopePublicKey=${envelopePublicKey}`
 ).then((r) => r.json());
 
 const signature = await walletClient.signMessage({ message });
@@ -98,7 +98,7 @@ const signature = await walletClient.signMessage({ message });
 const { token, user } = await fetch("/auth/wallet", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ wallet, username, redsandPublicKey, signature }),
+  body: JSON.stringify({ wallet, username, envelopePublicKey, signature }),
 }).then((r) => r.json());
 
 // later

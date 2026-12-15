@@ -47,7 +47,7 @@ const ok =
 if (!ok) {
   if (mode === "generate") {
     process.env.DATABASE_URL =
-      "postgresql://postgres:postgres@127.0.0.1:5432/redsand?schema=public";
+      "postgresql://postgres:postgres@127.0.0.1:5432/envelope?schema=public";
     console.warn(
       "[prisma-env] DATABASE_URL missing/invalid at generate time — using local placeholder"
     );
@@ -57,7 +57,7 @@ DATABASE_URL must start with postgresql:// or postgres://
 Current value: ${uri ? JSON.stringify(uri.slice(0, 48) + (uri.length > 48 ? "…" : "")) : "(empty / unset)"}
 
 Example:
-  DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/redsand?schema=public
+  DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/envelope?schema=public
 
 Build Command:  pnpm install --ignore-workspace && pnpm db:generate
 Start Command:  pnpm start

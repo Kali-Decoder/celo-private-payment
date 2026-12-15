@@ -139,7 +139,7 @@ flowchart TB
 | `sdk/` | TypeScript library for notes, Merkle proofs and Groth16 proving |
 | [`zk/`](zk/PROTOCOL.md) | Circom withdraw circuit and verifier export |
 
-> **About the name:** the project was previously called Redsand. Package names (`@redsand/*`), the `redsand` database schema, `redsand.payments.v1` storage keys and some package docs still use it.
+> **Renamed from Redsand.** Existing browser data moves to the new `envelope.*` keys when the app loads. `pnpm db:push` and `pnpm start` in `backend/` rename the old database schema in place.
 
 ## Deployed contracts
 
@@ -185,7 +185,7 @@ pnpm build
 cd indexer
 pnpm install --ignore-workspace
 cp .env.example .env
-createdb redsand_indexer
+createdb envelope_indexer
 ```
 
 In `.env`, set `DATABASE_URL`, then choose one:
@@ -204,7 +204,7 @@ pnpm dev          # http://127.0.0.1:4010
 cd backend
 pnpm install --ignore-workspace
 cp .env.example .env
-createdb redsand
+createdb envelope
 ```
 
 In `.env`, set `DATABASE_URL` to that database, `JWT_SECRET` to a long random value, and `CORS_ORIGIN=http://localhost:3000`.
@@ -223,15 +223,7 @@ pnpm install --ignore-workspace
 cp .env.example .env
 ```
 
-The example file contains hosted URLs. Replace them for local use:
-
-```env
-NEXT_PUBLIC_FRONTEND_URL=http://localhost:3000
-NEXT_PUBLIC_INDEXER_URL=http://127.0.0.1:4010
-NEXT_PUBLIC_BACKEND_URL=http://127.0.0.1:4020
-# Optional, enables WalletConnect. Get an ID from https://cloud.reown.com
-NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=
-```
+The defaults point to the local services. To use WalletConnect, set `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` to an ID from [Reown](https://cloud.reown.com).
 
 ```bash
 pnpm dev          # http://localhost:3000
@@ -260,11 +252,11 @@ Each service has an `.env.example`. These are the main settings.
 | indexer | `SKIP_POST_ROOT` | `1` disables root posting |
 | indexer | `EVENT_SOURCE` | `rpc` or `goldsky`. Defaults to `goldsky` if unset; the example file uses `rpc` |
 | indexer | `CONFIRMATIONS` | Blocks to wait before adding a deposit (default `8`) |
-| backend | `DATABASE_URL` | PostgreSQL connection. Tables use the `redsand` schema |
+| backend | `DATABASE_URL` | PostgreSQL connection. Tables use the `envelope` schema |
 | backend | `JWT_SECRET` | Signs sessions |
 | backend | `CORS_ORIGIN` | Allowed frontend origins, comma-separated |
 | backend | `PRIVY_APP_ID`, `PRIVY_APP_SECRET` | Only for the X (Twitter) linking endpoint |
-| client | `NEXT_PUBLIC_*` | Service URLs and WalletConnect, shown above |
+| client | `NEXT_PUBLIC_*` | Service URLs and WalletConnect ID |
 | contracts | `CELO_SEPOLIA_PRIVATE_KEY` | Deployer key |
 | contracts | `RELAYER_ADDRESS` | Initial `MerkleRootManager` owner (default: deployer) |
 | contracts | `FEE_RECIPIENT` | Receives fees (default: Treasury) |

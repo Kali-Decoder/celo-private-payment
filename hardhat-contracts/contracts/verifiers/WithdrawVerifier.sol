@@ -5,7 +5,7 @@ import {IVerifier} from "../interfaces/IVerifier.sol";
 import {Groth16Verifier} from "./Groth16Verifier.sol";
 
 /// @title WithdrawVerifier
-/// @notice Adapts snarkjs Groth16Verifier to Redsand's IVerifier interface.
+/// @notice Adapts snarkjs Groth16Verifier to Envelope's IVerifier interface.
 /// @dev Public input order (LOCKED):
 ///      [root, nullifier, recipientDigest, amount, tokenHash]
 contract WithdrawVerifier is IVerifier {

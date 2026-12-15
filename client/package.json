@@ -1,5 +1,5 @@
 {
-  "name": "@redsand/client",
+  "name": "@envelope/client",
   "version": "0.1.0",
   "private": true,
   "description": "Envelope frontend — WalletConnect + Celo Sepolia deposit/redeem UI",
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@celo/attribution-tags": "^0.7.0",
-    "@redsand/sdk": "link:../sdk",
+    "@envelope/sdk": "link:../sdk",
     "@tanstack/react-query": "^5.101.4",
     "@wagmi/connectors": "^6.2.0",
     "@walletconnect/ethereum-provider": "~2.21.1",

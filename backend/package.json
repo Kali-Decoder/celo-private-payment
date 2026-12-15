@@ -1,15 +1,15 @@
 {
-  "name": "@redsand/backend",
+  "name": "@envelope/backend",
   "version": "0.1.0",
   "private": true,
-  "description": "Redsand backend — wallet auth, usernames, notes, dashboard (Celo Sepolia)",
+  "description": "Envelope backend — wallet auth, usernames, notes, dashboard (Celo Sepolia)",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "start": "node scripts/prisma-env.mjs db push && tsx src/server.ts",
+    "start": "node scripts/prisma-env.mjs db execute --file prisma/rename-redsand.sql --schema prisma/schema.prisma && node scripts/prisma-env.mjs db push && tsx src/server.ts",
     "build": "node scripts/prisma-env.mjs generate && tsc -p tsconfig.json",
     "db:generate": "node scripts/prisma-env.mjs generate",
-    "db:push": "node scripts/prisma-env.mjs db push",
+    "db:push": "node scripts/prisma-env.mjs db execute --file prisma/rename-redsand.sql --schema prisma/schema.prisma && node scripts/prisma-env.mjs db push",
     "db:studio": "prisma studio",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

@@ -600,7 +600,7 @@ async function resolveRecipient(toWallet?: string, toUsername?: string) {
       data: {
         wallet,
         username,
-        redsandPublicKey: `0x${"00".repeat(32)}`,
+        envelopePublicKey: `0x${"00".repeat(32)}`,
       },
     });
   }

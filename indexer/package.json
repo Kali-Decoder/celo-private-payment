@@ -1,8 +1,8 @@
 {
-  "name": "@redsand/indexer",
+  "name": "@envelope/indexer",
   "version": "0.1.0",
   "private": true,
-  "description": "Redsand deposit indexer — Poseidon Merkle tree + root poster + witness API",
+  "description": "Envelope deposit indexer — Poseidon Merkle tree + root poster + witness API",
   "type": "module",
   "packageManager": "pnpm@9.15.0",
   "scripts": {
@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@celo/attribution-tags": "^0.7.0",
-    "@redsand/sdk": "link:../sdk",
+    "@envelope/sdk": "link:../sdk",
     "@types/node": "^22.15.21",
     "@types/pg": "^8.15.4",
     "dotenv": "^16.0.0",

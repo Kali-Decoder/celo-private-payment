@@ -39,13 +39,13 @@ cd indexer
 pnpm install --ignore-workspace
 cp .env.example .env
 # fill RELAYER_PRIVATE_KEY + DATABASE_URL + VAULT_ADDRESS + Goldsky URLs
-# Create DB: createdb redsand_indexer
+# Create DB: createdb envelope_indexer
 ```
 
 PostgreSQL:
 
 ```bash
-# DATABASE_URL=postgresql://USER:PASS@HOST:5432/redsand_indexer
+# DATABASE_URL=postgresql://USER:PASS@HOST:5432/envelope_indexer
 pnpm db:migrate
 ```
 
@@ -73,7 +73,7 @@ Do **not** use plain `yarn` / `yarn start` — this package has no Yarn lockfile
 Env (minimum):
 
 ```env
-DATABASE_URL=postgresql://…/redsand_indexer?sslmode=require
+DATABASE_URL=postgresql://…/envelope_indexer?sslmode=require
 RPC_URL=https://forno.celo-sepolia.celo-testnet.org/
 CHAIN_ID=11142220
 VAULT_ADDRESS=0x71d91e48b88DaEb94A6E14c34e791150a994BA5F
@@ -99,7 +99,7 @@ Schema migrate runs automatically on boot via `main.ts`.
 | `VAULT_ADDRESS` | Vault address |
 | `MERKLE_ROOT_MANAGER_ADDRESS` | Root poster target |
 | `RELAYER_PRIVATE_KEY` | Must **own** MerkleRootManager |
-| `DATABASE_URL` | PostgreSQL (`…/redsand_indexer`) |
+| `DATABASE_URL` | PostgreSQL (`…/envelope_indexer`) |
 | `CONFIRMATIONS` | Blocks before finalizing a leaf (default 8) |
 | `SKIP_POST_ROOT=1` | Build tree + API without posting |
 

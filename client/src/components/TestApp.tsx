@@ -40,7 +40,7 @@ import {
   useWriteContract,
   useWaitForTransactionReceipt,
 } from "wagmi";
-import {createNote, noteToJSON, frToBytes32} from "@redsand/sdk";
+import {createNote, noteToJSON, frToBytes32} from "@envelope/sdk";
 import {useCallback, useEffect, useMemo, useState} from "react";
 
 type SavedNote = {
@@ -53,7 +53,7 @@ type SavedNote = {
   createdAt: number;
 };
 
-const STORAGE_KEY = "redsand.notes.v1";
+const STORAGE_KEY = "envelope.notes.v1";
 const MOCK_PROOF = "0x01" as const;
 
 function loadNotes(): SavedNote[] {

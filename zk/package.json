@@ -1,8 +1,8 @@
 {
-  "name": "@redsand/zk",
+  "name": "@envelope/zk",
   "version": "0.1.0",
   "private": true,
-  "description": "Redsand withdraw circuit (Circom + snarkjs, BN254 Groth16)",
+  "description": "Envelope withdraw circuit (Circom + snarkjs, BN254 Groth16)",
   "type": "module",
   "scripts": {
     "build": "bash scripts/build.sh",

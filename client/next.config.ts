@@ -63,7 +63,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@redsand/sdk"],
+  transpilePackages: ["@envelope/sdk"],
   // CDP optional peers — never used (WalletConnect-only), but webpack may still probe them.
   serverExternalPackages: ["@coinbase/cdp-sdk", "@base-org/account"],
   webpack: (config, {isServer, webpack}) => {
@@ -77,7 +77,7 @@ const nextConfig: NextConfig = {
     };
     config.resolve.alias = {
       ...config.resolve.alias,
-      "@@redsand/walletConnect": walletConnectEntry,
+      "@@envelope/walletConnect": walletConnectEntry,
       "@x402/core/client": false,
       "@x402/evm/exact/client": false,
       "@x402/evm/upto/client": false,

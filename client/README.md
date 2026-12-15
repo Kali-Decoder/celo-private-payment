@@ -26,7 +26,7 @@ pnpm dev                                      # :3000
 5. **Root** — indexer posts Poseidon root to MerkleRootManager  
 6. **Redeem** — stage proof on NFT → `vault.redeem` → ERC-20 payout
 
-Notes (secrets) stay in `localStorage` under `redsand.payments.v1`.
+Notes (secrets) stay in `localStorage` under `envelope.payments.v1`.
 
 ## Config
 

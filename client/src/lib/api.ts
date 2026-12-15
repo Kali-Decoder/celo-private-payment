@@ -16,7 +16,7 @@ export type AuthUser = {
   id: string;
   wallet: string;
   username: string;
-  redsandPublicKey: string;
+  envelopePublicKey: string;
   twitterUsername: string | null;
   createdAt?: string;
 };
@@ -79,9 +79,9 @@ export type SettingsDto = {
   memberSince: string;
 };
 
-const TOKEN_KEY = "redsand.auth.token";
-const USER_KEY = "redsand.auth.user";
-const KEY_KEY = "redsand.auth.pubkey";
+const TOKEN_KEY = "envelope.auth.token";
+const USER_KEY = "envelope.auth.user";
+const KEY_KEY = "envelope.auth.pubkey";
 
 /** Default request timeout for backend calls. */
 const DEFAULT_TIMEOUT_MS = 20_000;
@@ -249,7 +249,7 @@ export async function fetchAuthMessage(
   params: {
     wallet: string;
     username: string;
-    redsandPublicKey: string;
+    envelopePublicKey: string;
   },
   init?: Pick<ApiFetchOptions, "signal" | "timeoutMs">
 ): Promise<string> {
@@ -266,7 +266,7 @@ export async function loginWithWallet(
   body: {
     wallet: string;
     username: string;
-    redsandPublicKey: string;
+    envelopePublicKey: string;
     signature: `0x${string}`;
   },
   init?: Pick<ApiFetchOptions, "signal" | "timeoutMs">

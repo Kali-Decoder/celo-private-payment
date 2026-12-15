@@ -228,7 +228,7 @@ describe("Vault protocol (UUPS)", function () {
       const {vault, nft, usdc, alice, bob} = await loadFixture(deployFixture);
       const amount = 5n * ONE;
       const commitment = hre.ethers.id("to-bob");
-      const noteURI = "redsand://note/encrypted-v1";
+      const noteURI = "envelope://note/encrypted-v1";
       await usdc.connect(alice).approve(await vault.getAddress(), amount);
 
       await expect(

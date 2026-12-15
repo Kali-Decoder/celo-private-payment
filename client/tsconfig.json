@@ -16,7 +16,7 @@
     "plugins": [{ "name": "next" }],
     "paths": {
       "@/*": ["./src/*"],
-      "@@redsand/walletConnect": [
+      "@@envelope/walletConnect": [
         "./node_modules/@wagmi/connectors/dist/types/walletConnect.d.ts"
       ]
     }

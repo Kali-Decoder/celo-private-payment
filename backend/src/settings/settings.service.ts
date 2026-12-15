@@ -54,7 +54,7 @@ export async function getSettings(userId: string): Promise<SettingsDto> {
     wallet: user.wallet,
     prefs: mergePrefs(user.notificationPrefs),
     accountType: "Wallet",
-    protocol: "RedSand v1.0",
+    protocol: "Envelope v1.0",
     network: NETWORK_NAME,
     memberSince: memberSince(user.createdAt),
   };

@@ -1,8 +1,8 @@
 {
-  "name": "@redsand/contracts",
+  "name": "@envelope/contracts",
   "private": true,
   "version": "0.1.0",
-  "description": "Redsand ZK vault — deposits + claim NFTs on Celo Sepolia (Option B Poseidon Merkle)",
+  "description": "Envelope ZK vault — deposits + claim NFTs on Celo Sepolia (Option B Poseidon Merkle)",
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",

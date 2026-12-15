@@ -27,7 +27,7 @@ export type StoredPayment = {
   redeemTxHash?: `0x${string}`;
 };
 
-const STORAGE_KEY = "redsand.payments.v1";
+const STORAGE_KEY = "envelope.payments.v1";
 
 export function loadStoredPayments(): StoredPayment[] {
   if (typeof window === "undefined") return [];
@@ -169,7 +169,7 @@ export function explorerUrlForPayment(payment: Payment): string | null {
 }
 
 /** Fired after create / transfer / redeem so My Payments can refetch. */
-export const PAYMENTS_CHANGED_EVENT = "redsand:payments-changed";
+export const PAYMENTS_CHANGED_EVENT = "envelope:payments-changed";
 
 export function notifyPaymentsChanged() {
   if (typeof window === "undefined") return;

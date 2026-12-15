@@ -1,3 +1,3 @@
-declare module "@@redsand/walletConnect" {
+declare module "@@envelope/walletConnect" {
   export {walletConnect} from "@wagmi/connectors";
 }

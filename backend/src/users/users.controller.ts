@@ -8,7 +8,7 @@ import {sendError} from "../auth/auth.controller.js";
 import {requireAuth} from "../middleware/auth.js";
 
 export async function usersRoutes(app: FastifyInstance) {
-  /** Resolve wallet → username + redsandPublicKey (public). Register before :username. */
+  /** Resolve wallet → username + envelopePublicKey (public). Register before :username. */
   app.get<{Params: {wallet: string}}>(
     "/users/wallet/:wallet",
     async (req, reply) => {
@@ -47,7 +47,7 @@ export async function usersRoutes(app: FastifyInstance) {
     }
   });
 
-  /** Resolve @username → wallet + redsandPublicKey (public). */
+  /** Resolve @username → wallet + envelopePublicKey (public). */
   app.get<{Params: {username: string}}>("/users/:username", async (req, reply) => {
     try {
       return await getUserByUsername(req.params.username);

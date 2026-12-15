@@ -56,7 +56,7 @@ export const config = {
   ),
   skipPostRoot: optionalEnv("SKIP_POST_ROOT", "0") === "1",
   eventSource: parseEventSource(),
-  // Redsand Vault + RootManager subgraphs (Goldsky project cms9as1bqv20901rwboaf2fdu).
+  // Envelope Vault + RootManager subgraphs (Goldsky project cms9as1bqv20901rwboaf2fdu).
   goldskyVaultUrl: (
     process.env.GOLDSKY_VAULT_URL ||
     "https://api.goldsky.com/api/public/project_cms9as1bqv20901rwboaf2fdu/subgraphs/Vault/1.0.0/gn"
