@@ -7,7 +7,7 @@
  *      → locks `amount` of `token`, mints claim NFT to `recipient` (or msg.sender)
  *   3. transfer PaymentNFT (optional) → indexer posts Poseidon root
  *   4. generateProof(...) → encodeProof
- *      public inputs: [root, nullifier, recipientDigest, amount, tokenHash]
+ *      public inputs: [root, nullifier, recipientDigest, amount, tokenHash, commitment]
  *   5. nft.setRedemptionProof(tokenId, proof, root, nullifier, recipientDigest)
  *   6. vault.redeem(depositId) → ERC-20 payout (− fee)
  *

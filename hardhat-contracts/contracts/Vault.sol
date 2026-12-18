@@ -47,6 +47,11 @@ contract Vault is
 {
     using SafeERC20 for IERC20;
 
+    /// @dev BN254 scalar field order. Commitments are Poseidon outputs and must be < r,
+    ///      otherwise the Groth16 verifier rejects them as public inputs.
+    uint256 internal constant SNARK_SCALAR_FIELD =
+        21888242871839275222246405745257275088548364400416034343698204186575808495617;
+
     struct DepositInfo {
         uint256 tokenId;
         bytes32 commitment;
@@ -227,7 +232,9 @@ contract Vault is
 
     /**
      * @notice UI-aligned deposit: choose token, amount, NFT recipient, and optional note URI.
-     * @param commitment Poseidon note commitment (bytes32).
+     * @param commitment Poseidon note commitment (bytes32, < BN254 field order).
+     *        Must equal Poseidon([secret, recipientDigest, amount, uint160(token_)]),
+     *        or the deposit can never be redeemed (redeem proves against this value).
      * @param token_ ERC-20 to lock (must be supported).
      * @param amount Amount to lock (must match note amount used in ZK).
      * @param recipient NFT recipient; address(0) → msg.sender.
@@ -254,7 +261,9 @@ contract Vault is
         if (token_ == address(0)) revert TokenNotConfigured();
         if (!supportedTokens[token_]) revert TokenNotSupported();
         if (amount == 0) revert InvalidAmount();
-        if (commitment == bytes32(0)) revert InvalidCommitment();
+        if (commitment == bytes32(0) || uint256(commitment) >= SNARK_SCALAR_FIELD) {
+            revert InvalidCommitment();
+        }
         if (commitments[commitment]) revert CommitmentExists();
 
         address to = recipient == address(0) ? msg.sender : recipient;
@@ -268,16 +277,19 @@ contract Vault is
         IERC20(token_).safeTransferFrom(msg.sender, address(this), amount);
 
         depositId = nextDepositId++;
-        tokenId = nftContract.mintFor(to, depositId, noteURI);
-
+        // Record the deposit before minting: _safeMint calls onERC721Received on
+        // contract recipients, which must not observe a half-written deposit.
         deposits[depositId] = DepositInfo({
-            tokenId: tokenId,
+            tokenId: 0,
             commitment: commitment,
             redeemed: false,
             token: token_,
             amount: amount
         });
         commitmentToDepositId[commitment] = depositId;
+
+        tokenId = nftContract.mintFor(to, depositId, noteURI);
+        deposits[depositId].tokenId = tokenId;
 
         emit Deposit(commitment, leafIndex, token_, amount, depositId, tokenId);
         emit PaymentIssued(depositId, tokenId, to, msg.sender, noteURI);
@@ -309,7 +321,14 @@ contract Vault is
         }
 
         uint256 tokenHash = tokenHashOf(payToken);
-        if (!verifier.verifyProof(proof, root, nullifier, recipientDigest, payAmount, tokenHash)) {
+        // Pin the proven Merkle leaf to this deposit's own commitment. Without this,
+        // any leaf committing to (payAmount, payToken) — e.g. a forged note behind a
+        // 1-wei deposit — would satisfy the proof for this deposit.
+        if (
+            !verifier.verifyProof(
+                proof, root, nullifier, recipientDigest, payAmount, tokenHash, d.commitment
+            )
+        ) {
             revert InvalidProof();
         }
 

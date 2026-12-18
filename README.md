@@ -297,7 +297,7 @@ The withdraw circuit proves that you know the secret behind a deposit in the Mer
 | Nullifier | `Poseidon(secret)`, recorded on redemption to prevent reuse |
 | Merkle tree | Poseidon, depth 20, built off-chain |
 | Known roots | The latest 64 |
-| Public inputs | `[root, nullifier, recipientDigest, amount, tokenHash]` |
+| Public inputs | `[root, nullifier, recipientDigest, amount, tokenHash, commitment]` |
 | Proof system | Groth16 on BN254 |
 
 To build it you need [Circom](https://docs.circom.io/getting-started/installation/):

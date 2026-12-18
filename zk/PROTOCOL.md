@@ -25,15 +25,20 @@ Legacy `deposit(commitment)` still deposits default `denomination` of default `t
 
 ## Statement
 
-> I know a `secret` whose commitment is a leaf of the Merkle tree at public
-> `root`, and the public `nullifier` is correctly derived from that secret.
-> The commitment binds `recipientDigest`, `amount`, and `tokenHash`.
+> I know a `secret` such that the public `commitment` equals
+> `Poseidon([secret, recipientDigest, amount, tokenHash])`, that `commitment` is a
+> leaf of the Merkle tree at public `root`, and the public `nullifier` is
+> correctly derived from that secret.
 
 Deposit needs **no** circuit. Only redeem does.
 
 The circuit binds `amount` and `tokenHash` so a note cannot redeem a different
 size or token than was committed. The Vault stores **per-deposit** `token` +
-`amount` and passes those into `verifyProof` on redeem (not a global denomination).
+`amount` + `commitment` and passes all three into `verifyProof` on redeem (not a
+global denomination). Pinning `commitment` to the deposit is what stops a cheap
+deposit carrying a forged "large" note from redeeming somebody else's deposit:
+deposits do not check that the commitment matches the tokens sent, so only the
+deposit's *own* leaf may be proven.
 
 ## Private inputs (never on-chain)
 
@@ -52,6 +57,7 @@ size or token than was committed. The Vault stores **per-deposit** `token` +
 | 2 | `recipientDigest` | Per-payment stealth digest (Fr) — **not** the NFT wallet recipient |
 | 3 | `amount` | Raw ERC-20 amount (= deposit amount / note amount) |
 | 4 | `tokenHash` | `uint256(uint160(tokenAddress))` |
+| 5 | `commitment` | The deposit's on-chain commitment (= proven Merkle leaf) |
 
 ## Derivations
 
@@ -69,7 +75,13 @@ indexer posts roots to `MerkleRootManager`.
 
 - `root`, `nullifier`, `recipientDigest` from NFT staging
 - `amount` / `tokenHash` from **that deposit’s** stored `amount` + `token`
-- payout goes to `msg.sender` (must own the claim NFT)
+- `commitment` from **that deposit’s** stored `commitment`
+- payout goes to `msg.sender` (must own the claim NFT). `recipientDigest` is an
+  opaque value inside the note; it does **not** pin the payout address.
+
+`depositTo` rejects commitments `>= r` (BN254 scalar field). A commitment that
+does not equal `Poseidon([secret, recipientDigest, amount, uint160(token)])` for
+the deposited amount/token is accepted but can never be redeemed.
 
 **Client must match:** `createNote({ amount, token })` values === `depositTo(..., token, amount, ...)`.
 
@@ -77,7 +89,8 @@ indexer posts roots to `MerkleRootManager`.
 
 Listens to `Deposit(commitment, leafIndex, token, amount, depositId, tokenId)` —
 same event shape as before. Stores token/amount; inserts **commitment** as Merkle
-leaf (amount/token are already bound inside the commitment). Does not need
+leaf. The contract does not verify the commitment at deposit time; safety comes
+from `redeem` proving against the deposit's own commitment. Does not need
 `PaymentIssued` for proofs/witnesses.
 
 ## Trust

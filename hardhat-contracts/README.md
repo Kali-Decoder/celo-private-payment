@@ -73,7 +73,7 @@ hardhat-contracts/
 ### Public inputs (locked)
 
 ```
-[root, nullifier, recipientDigest, amount, tokenHash]
+[root, nullifier, recipientDigest, amount, tokenHash, commitment]
 ```
 
 Deposit needs **no** circuit. Only redeem does.

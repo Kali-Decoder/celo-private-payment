@@ -8,6 +8,7 @@ import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/acce
 interface IPausable {
     function pause() external;
     function unpause() external;
+    function paused() external view returns (bool);
 }
 
 interface IOwnable2Step {
@@ -163,14 +164,17 @@ contract AdminController is Initializable, AccessControlUpgradeable, UUPSUpgrade
 
     function emergencyPauseAll() external onlyRole(EMERGENCY_ROLE) {
         for (uint256 i = 0; i < pausableContracts.length; i++) {
-            IPausable(pausableContracts[i]).pause();
+            IPausable target = IPausable(pausableContracts[i]);
+            // OZ _pause reverts when already paused; skip so one target can't block the batch.
+            if (!target.paused()) target.pause();
         }
         emit ProtocolPaused(msg.sender);
     }
 
     function unpauseAll() external onlyRole(OPERATOR_ROLE) {
         for (uint256 i = 0; i < pausableContracts.length; i++) {
-            IPausable(pausableContracts[i]).unpause();
+            IPausable target = IPausable(pausableContracts[i]);
+            if (target.paused()) target.unpause();
         }
         emit ProtocolUnpaused(msg.sender);
     }

@@ -11,7 +11,8 @@ contract RejectingVerifier is IVerifier {
         bytes32,
         bytes32,
         uint256,
-        uint256
+        uint256,
+        bytes32
     ) external pure returns (bool) {
         return false;
     }

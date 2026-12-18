@@ -5,14 +5,13 @@ import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Ini
 import {UUPSUpgradeable} from "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol";
 import {AccessControlUpgradeable} from "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
 import {ERC721Upgradeable} from "@openzeppelin/contracts-upgradeable/token/ERC721/ERC721Upgradeable.sol";
-import {ERC721BurnableUpgradeable} from
-    "@openzeppelin/contracts-upgradeable/token/ERC721/extensions/ERC721BurnableUpgradeable.sol";
 
 /// @title PaymentNFT (UUPS upgradeable)
+/// @dev Not publicly burnable: a burned claim NFT would make Vault.redeem revert and
+///      strand the deposit. Only the Vault burns, via burnFor, on successful redeem.
 contract PaymentNFT is
     Initializable,
     ERC721Upgradeable,
-    ERC721BurnableUpgradeable,
     AccessControlUpgradeable,
     UUPSUpgradeable
 {
@@ -36,9 +35,12 @@ contract PaymentNFT is
     mapping(uint256 => uint256) public depositIdToTokenId;
     mapping(uint256 => RedemptionProof) private _redemptionProofs;
     uint256 private _nextTokenId;
+    /// @notice Vault currently holding VAULT_ROLE via setVault.
+    address public vault;
 
-    uint256[45] private __gap;
+    uint256[44] private __gap;
 
+    event VaultUpdated(address indexed previous, address indexed current);
     event MetadataSet(uint256 indexed tokenId, string metadataURI);
     event RedemptionProofSet(
         uint256 indexed tokenId, bytes32 root, bytes32 nullifier, bytes32 recipientDigest
@@ -52,7 +54,6 @@ contract PaymentNFT is
     function initialize(address admin) external initializer {
         require(admin != address(0), "zero admin");
         __ERC721_init("Private Payment Claim", "PPC");
-        __ERC721Burnable_init();
         __AccessControl_init();
 
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
@@ -62,8 +63,16 @@ contract PaymentNFT is
 
     function _authorizeUpgrade(address) internal override onlyRole(UPGRADER_ROLE) {}
 
-    function setVault(address vault) external onlyRole(ADMIN_ROLE) {
-        _grantRole(VAULT_ROLE, vault);
+    /// @notice Point the NFT at a new Vault, revoking VAULT_ROLE from the previous one.
+    function setVault(address vault_) external onlyRole(ADMIN_ROLE) {
+        require(vault_ != address(0), "zero vault");
+        address previous = vault;
+        if (previous != address(0) && previous != vault_) {
+            _revokeRole(VAULT_ROLE, previous);
+        }
+        vault = vault_;
+        _grantRole(VAULT_ROLE, vault_);
+        emit VaultUpdated(previous, vault_);
     }
 
     function mintFor(address to, uint256 depositId) external onlyRole(VAULT_ROLE) returns (uint256 tokenId) {
@@ -76,12 +85,13 @@ contract PaymentNFT is
         returns (uint256 tokenId)
     {
         tokenId = ++_nextTokenId;
-        _safeMint(to, tokenId);
+        // Effects before the onERC721Received interaction inside _safeMint.
         metaOf[tokenId] = PaymentMeta({depositId: depositId, metadataURI: metadataURI});
         depositIdToTokenId[depositId] = tokenId;
         if (bytes(metadataURI).length != 0) {
             emit MetadataSet(tokenId, metadataURI);
         }
+        _safeMint(to, tokenId);
     }
 
     function setMetadataURI(uint256 tokenId, string calldata uri) external {

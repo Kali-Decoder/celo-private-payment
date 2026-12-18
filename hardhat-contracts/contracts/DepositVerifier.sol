@@ -15,7 +15,8 @@ contract DepositVerifier is IVerifier {
         bytes32 /* nullifier */,
         bytes32 /* recipientDigest */,
         uint256 /* amount */,
-        uint256 /* tokenHash */
+        uint256 /* tokenHash */,
+        bytes32 /* commitment */
     ) external pure returns (bool) {
         return true;
     }

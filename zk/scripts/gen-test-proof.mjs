@@ -89,6 +89,7 @@ function getHelperSignal(name) {
 
 const computedNullifier = getHelperSignal("main.nullifier");
 const computedRoot = getHelperSignal("main.root");
+const computedCommitment = getHelperSignal("main.commitment");
 
 // pathElements[i] = empty[i]; circom may optimize empty[0]=0 away from sym.
 const pathElements = [];
@@ -110,6 +111,7 @@ const input = {
   recipientDigest: RECIPIENT_DIGEST,
   amount: AMOUNT,
   tokenHash: TOKEN_HASH,
+  commitment: computedCommitment,
   secret: SECRET,
   pathElements,
   pathIndices,

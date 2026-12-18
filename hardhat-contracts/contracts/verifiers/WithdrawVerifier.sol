@@ -7,7 +7,7 @@ import {Groth16Verifier} from "./Groth16Verifier.sol";
 /// @title WithdrawVerifier
 /// @notice Adapts snarkjs Groth16Verifier to Envelope's IVerifier interface.
 /// @dev Public input order (LOCKED):
-///      [root, nullifier, recipientDigest, amount, tokenHash]
+///      [root, nullifier, recipientDigest, amount, tokenHash, commitment]
 contract WithdrawVerifier is IVerifier {
     Groth16Verifier public immutable groth16;
 
@@ -24,7 +24,8 @@ contract WithdrawVerifier is IVerifier {
         bytes32 nullifier,
         bytes32 recipientDigest,
         uint256 amount,
-        uint256 tokenHash
+        uint256 tokenHash,
+        bytes32 commitment
     ) external view returns (bool) {
         // proof = abi.encode(uint256[2] a, uint256[2][2] b, uint256[2] c)
         if (proof.length != 256) revert MalformedProof();
@@ -37,12 +38,13 @@ contract WithdrawVerifier is IVerifier {
         uint256[2][2] memory b = [[p[2], p[3]], [p[4], p[5]]];
         uint256[2] memory c = [p[6], p[7]];
 
-        uint256[5] memory pubSignals;
+        uint256[6] memory pubSignals;
         pubSignals[0] = uint256(root);
         pubSignals[1] = uint256(nullifier);
         pubSignals[2] = uint256(recipientDigest);
         pubSignals[3] = amount;
         pubSignals[4] = tokenHash;
+        pubSignals[5] = uint256(commitment);
 
         return groth16.verifyProof(a, b, c, pubSignals);
     }

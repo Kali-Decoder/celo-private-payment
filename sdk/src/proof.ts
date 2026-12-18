@@ -15,6 +15,8 @@ export interface WithdrawPublicInputs {
   recipientDigest: Fr;
   amount: Fr;
   tokenHash: Fr;
+  /** The deposit's on-chain commitment; Vault passes d.commitment for this slot. */
+  commitment: Fr;
 }
 
 export interface WithdrawProofResult {
@@ -71,6 +73,7 @@ export async function generateProof(
     recipientDigest: note.recipientDigest.toString(),
     amount: note.amount.toString(),
     tokenHash: note.tokenHash.toString(),
+    commitment: note.commitment.toString(),
     secret: note.secret.toString(),
     pathElements: merkle.pathElements.map((x) => x.toString()),
     pathIndices: merkle.pathIndices,
@@ -93,6 +96,7 @@ export async function generateProof(
       recipientDigest: toFr(BigInt(publicSignals[2])),
       amount: toFr(BigInt(publicSignals[3])),
       tokenHash: toFr(BigInt(publicSignals[4])),
+      commitment: toFr(BigInt(publicSignals[5])),
     },
     proofBytes: encodeProof(typedProof),
   };
@@ -118,5 +122,6 @@ export function publicInputBytes32(inputs: WithdrawPublicInputs) {
     recipientDigest: frToBytes32(inputs.recipientDigest),
     amount: inputs.amount,
     tokenHash: inputs.tokenHash,
+    commitment: frToBytes32(inputs.commitment),
   };
 }

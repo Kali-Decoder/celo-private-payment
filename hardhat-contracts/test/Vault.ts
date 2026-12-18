@@ -4,9 +4,16 @@ import hre from "hardhat";
 import type {HardhatEthersSigner} from "@nomicfoundation/hardhat-ethers/signers";
 import {deployUUPSProxy} from "../scripts/lib/proxy";
 
+/** BN254 scalar field order — Vault rejects commitments >= r. */
+const SNARK_FIELD =
+  21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+/** Label → bytes32 field element (stand-in for a Poseidon commitment / nullifier). */
+const fid = (label: string) =>
+  hre.ethers.toBeHex(BigInt(hre.ethers.id(label)) % SNARK_FIELD, 32);
+
 const ONE = 1_000_000n;
 const TEN = 10n * ONE;
-const DIGEST = hre.ethers.id("recipient-digest-1");
+const DIGEST = fid("recipient-digest-1");
 
 describe("Vault protocol (UUPS)", function () {
   async function deployFixture() {
@@ -89,7 +96,7 @@ describe("Vault protocol (UUPS)", function () {
   describe("MerkleRootManager", function () {
     it("posts roots and reports latest / known", async function () {
       const {rootManager, relayer} = await loadFixture(deployFixture);
-      const root = hre.ethers.id("root-1");
+      const root = fid("root-1");
       await expect(rootManager.connect(relayer).postRoot(root))
         .to.emit(rootManager, "RootPosted")
         .withArgs(root, 0, 1n);
@@ -99,7 +106,7 @@ describe("Vault protocol (UUPS)", function () {
 
     it("rejects zero root, duplicate, and non-owner", async function () {
       const {rootManager, relayer, alice} = await loadFixture(deployFixture);
-      const root = hre.ethers.id("root-1");
+      const root = fid("root-1");
       await expect(rootManager.connect(relayer).postRoot(hre.ethers.ZeroHash)).to.be
         .revertedWithCustomError(rootManager, "ZeroRoot");
       await rootManager.connect(relayer).postRoot(root);
@@ -107,14 +114,14 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         "RootAlreadyKnown"
       );
-      await expect(rootManager.connect(alice).postRoot(hre.ethers.id("root-2"))).to.be
+      await expect(rootManager.connect(alice).postRoot(fid("root-2"))).to.be
         .revertedWithCustomError(rootManager, "OwnableUnauthorizedAccount");
     });
 
     it("tracks multiple roots and latest", async function () {
       const {rootManager, relayer} = await loadFixture(deployFixture);
-      const r1 = hre.ethers.id("root-a");
-      const r2 = hre.ethers.id("root-b");
+      const r1 = fid("root-a");
+      const r2 = fid("root-b");
       await rootManager.connect(relayer).postRoot(r1);
       await rootManager.connect(relayer).postRoot(r2);
       expect(await rootManager.isKnownRoot(r1)).to.equal(true);
@@ -127,7 +134,7 @@ describe("Vault protocol (UUPS)", function () {
     it("pulls tokens, mints NFT, emits Deposit", async function () {
       const {vault, nft, usdc, alice} = await loadFixture(deployFixture);
       const token = await usdc.getAddress();
-      const commitment = hre.ethers.id("note-1");
+      const commitment = fid("note-1");
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
       await expect(vault.connect(alice).deposit(commitment))
         .to.emit(vault, "Deposit")
@@ -142,10 +149,10 @@ describe("Vault protocol (UUPS)", function () {
       const {vault, usdc, alice, bob} = await loadFixture(deployFixture);
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
       await usdc.connect(bob).approve(await vault.getAddress(), TEN);
-      await vault.connect(alice).deposit(hre.ethers.id("c1"));
-      await expect(vault.connect(bob).deposit(hre.ethers.id("c2")))
+      await vault.connect(alice).deposit(fid("c1"));
+      await expect(vault.connect(bob).deposit(fid("c2")))
         .to.emit(vault, "Deposit")
-        .withArgs(hre.ethers.id("c2"), 1, await usdc.getAddress(), TEN, 1, 2);
+        .withArgs(fid("c2"), 1, await usdc.getAddress(), TEN, 1, 2);
       expect(await vault.depositCounter()).to.equal(2);
       expect(await vault.nextDepositId()).to.equal(2);
     });
@@ -161,7 +168,7 @@ describe("Vault protocol (UUPS)", function () {
 
     it("rejects duplicate commitment", async function () {
       const {vault, usdc, alice} = await loadFixture(deployFixture);
-      const commitment = hre.ethers.id("dup");
+      const commitment = fid("dup");
       await usdc.connect(alice).approve(await vault.getAddress(), TEN * 2n);
       await vault.connect(alice).deposit(commitment);
       await expect(vault.connect(alice).deposit(commitment)).to.be.revertedWithCustomError(
@@ -174,7 +181,7 @@ describe("Vault protocol (UUPS)", function () {
       const {vault, usdc, alice, owner} = await loadFixture(deployFixture);
       await vault.connect(owner).pause();
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
-      await expect(vault.connect(alice).deposit(hre.ethers.id("paused"))).to.be
+      await expect(vault.connect(alice).deposit(fid("paused"))).to.be
         .revertedWithCustomError(vault, "EnforcedPause");
     });
 
@@ -196,7 +203,7 @@ describe("Vault protocol (UUPS)", function () {
       await nft.setVault(await vault.getAddress());
       await vault.setNftContract(await nft.getAddress());
 
-      await expect(vault.connect(alice).deposit(hre.ethers.id("x"))).to.be.revertedWithCustomError(
+      await expect(vault.connect(alice).deposit(fid("x"))).to.be.revertedWithCustomError(
         vault,
         "TokenNotConfigured"
       );
@@ -218,7 +225,7 @@ describe("Vault protocol (UUPS)", function () {
       const usdc = await (await hre.ethers.getContractFactory("MockUSDC")).deploy(owner.address);
       await vault.setToken(await usdc.getAddress(), TEN);
 
-      await expect(vault.connect(alice).deposit(hre.ethers.id("x"))).to.be.revertedWithCustomError(
+      await expect(vault.connect(alice).deposit(fid("x"))).to.be.revertedWithCustomError(
         vault,
         "NftNotConfigured"
       );
@@ -227,7 +234,7 @@ describe("Vault protocol (UUPS)", function () {
     it("depositTo mints NFT to recipient with custom amount and note", async function () {
       const {vault, nft, usdc, alice, bob} = await loadFixture(deployFixture);
       const amount = 5n * ONE;
-      const commitment = hre.ethers.id("to-bob");
+      const commitment = fid("to-bob");
       const noteURI = "envelope://note/encrypted-v1";
       await usdc.connect(alice).approve(await vault.getAddress(), amount);
 
@@ -258,7 +265,7 @@ describe("Vault protocol (UUPS)", function () {
       await usdc.connect(alice).approve(await vault.getAddress(), amount);
       await vault
         .connect(alice)
-        .depositTo(hre.ethers.id("self"), await usdc.getAddress(), amount, hre.ethers.ZeroAddress, "");
+        .depositTo(fid("self"), await usdc.getAddress(), amount, hre.ethers.ZeroAddress, "");
       expect(await nft.ownerOf(1)).to.equal(alice.address);
     });
 
@@ -269,12 +276,12 @@ describe("Vault protocol (UUPS)", function () {
       await expect(
         vault
           .connect(alice)
-          .depositTo(hre.ethers.id("bad-token"), await other.getAddress(), TEN, alice.address, "")
+          .depositTo(fid("bad-token"), await other.getAddress(), TEN, alice.address, "")
       ).to.be.revertedWithCustomError(vault, "TokenNotSupported");
       await expect(
         vault
           .connect(alice)
-          .depositTo(hre.ethers.id("zero-amt"), await usdc.getAddress(), 0, alice.address, "")
+          .depositTo(fid("zero-amt"), await usdc.getAddress(), 0, alice.address, "")
       ).to.be.revertedWithCustomError(vault, "InvalidAmount");
     });
   });
@@ -283,7 +290,7 @@ describe("Vault protocol (UUPS)", function () {
     it("pays claimant, burns NFT, marks nullifier", async function () {
       const {vault, nft, usdc, alice, relayer, rootManager, treasury} =
         await loadFixture(deployFixture);
-      const commitment = hre.ethers.id("note-1");
+      const commitment = fid("note-1");
       const {root, depositId, tokenId} = await depositAndPostRoot(
         vault,
         usdc,
@@ -292,7 +299,7 @@ describe("Vault protocol (UUPS)", function () {
         relayer,
         commitment
       );
-      const nullifier = hre.ethers.id("null-1");
+      const nullifier = fid("null-1");
       const before = await usdc.balanceOf(alice.address);
 
       await stageProof(nft, alice, tokenId, root, nullifier);
@@ -312,8 +319,8 @@ describe("Vault protocol (UUPS)", function () {
       const {vault, nft, usdc, alice, bob, relayer, rootManager, treasury} =
         await loadFixture(deployFixture);
       const amount = 3n * ONE;
-      const commitment = hre.ethers.id("var-amt-redeem");
-      const nullifier = hre.ethers.id("nullifier-var");
+      const commitment = fid("var-amt-redeem");
+      const nullifier = fid("nullifier-var");
       await usdc.connect(alice).approve(await vault.getAddress(), amount);
       const tx = await vault
         .connect(alice)
@@ -363,9 +370,9 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         alice,
         relayer,
-        hre.ethers.id("fee-note")
+        fid("fee-note")
       );
-      const nullifier = hre.ethers.id("null-fee");
+      const nullifier = fid("null-fee");
       const fee = 100_000n;
       const payout = TEN - fee;
       const aliceBefore = await usdc.balanceOf(alice.address);
@@ -403,9 +410,9 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         alice,
         relayer,
-        hre.ethers.id("owner-check")
+        fid("owner-check")
       );
-      await stageProof(nft, alice, tokenId, root, hre.ethers.id("n1"));
+      await stageProof(nft, alice, tokenId, root, fid("n1"));
       await expect(vault.connect(bob).redeem(depositId)).to.be.revertedWithCustomError(
         vault,
         "NotClaimOwner"
@@ -420,7 +427,7 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         alice,
         relayer,
-        hre.ethers.id("no-proof")
+        fid("no-proof")
       );
       await expect(vault.connect(alice).redeem(depositId)).to.be.revertedWithCustomError(
         vault,
@@ -436,10 +443,10 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         alice,
         relayer,
-        hre.ethers.id("bad-root")
+        fid("bad-root")
       );
-      const fakeRoot = hre.ethers.id("not-posted");
-      await stageProof(nft, alice, tokenId, fakeRoot, hre.ethers.id("n-root"));
+      const fakeRoot = fid("not-posted");
+      await stageProof(nft, alice, tokenId, fakeRoot, fid("n-root"));
       await expect(vault.connect(alice).redeem(depositId)).to.be.revertedWithCustomError(
         vault,
         "RootNotFound"
@@ -454,9 +461,9 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         alice,
         relayer,
-        hre.ethers.id("once")
+        fid("once")
       );
-      await stageProof(nft, alice, tokenId, root, hre.ethers.id("n-once"));
+      await stageProof(nft, alice, tokenId, root, fid("n-once"));
       await vault.connect(alice).redeem(depositId);
       await expect(vault.connect(alice).redeem(depositId)).to.be.revertedWithCustomError(
         vault,
@@ -466,7 +473,7 @@ describe("Vault protocol (UUPS)", function () {
 
     it("rejects reused nullifier across deposits", async function () {
       const {vault, nft, usdc, alice, bob, relayer, rootManager} = await loadFixture(deployFixture);
-      const nullifier = hre.ethers.id("shared-null");
+      const nullifier = fid("shared-null");
 
       const d1 = await depositAndPostRoot(
         vault,
@@ -474,7 +481,7 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         alice,
         relayer,
-        hre.ethers.id("n1")
+        fid("n1")
       );
       await stageProof(nft, alice, d1.tokenId, d1.root, nullifier);
       await vault.connect(alice).redeem(d1.depositId);
@@ -485,7 +492,7 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         bob,
         relayer,
-        hre.ethers.id("n2")
+        fid("n2")
       );
       await stageProof(nft, bob, d2.tokenId, d2.root, nullifier);
       await expect(vault.connect(bob).redeem(d2.depositId)).to.be.revertedWithCustomError(
@@ -505,9 +512,9 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         alice,
         relayer,
-        hre.ethers.id("reject")
+        fid("reject")
       );
-      await stageProof(nft, alice, tokenId, root, hre.ethers.id("n-rej"));
+      await stageProof(nft, alice, tokenId, root, fid("n-rej"));
       await expect(vault.connect(alice).redeem(depositId)).to.be.revertedWithCustomError(
         vault,
         "InvalidProof"
@@ -522,9 +529,9 @@ describe("Vault protocol (UUPS)", function () {
         rootManager,
         alice,
         relayer,
-        hre.ethers.id("pause-redeem")
+        fid("pause-redeem")
       );
-      await stageProof(nft, alice, tokenId, root, hre.ethers.id("n-pr"));
+      await stageProof(nft, alice, tokenId, root, fid("n-pr"));
       await vault.connect(owner).pause();
       await expect(vault.connect(alice).redeem(depositId)).to.be.revertedWithCustomError(
         vault,
@@ -543,7 +550,7 @@ describe("Vault protocol (UUPS)", function () {
     it("rejects setToken after first deposit", async function () {
       const {vault, usdc, alice, owner} = await loadFixture(deployFixture);
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
-      await vault.connect(alice).deposit(hre.ethers.id("lock-token"));
+      await vault.connect(alice).deposit(fid("lock-token"));
       await expect(
         vault.connect(owner).setToken(await usdc.getAddress(), TEN)
       ).to.be.revertedWithCustomError(vault, "TokenAlreadySet");
@@ -601,7 +608,7 @@ describe("Vault protocol (UUPS)", function () {
     it("emergencyWithdraw only while paused", async function () {
       const {vault, usdc, alice, owner} = await loadFixture(deployFixture);
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
-      await vault.connect(alice).deposit(hre.ethers.id("ew"));
+      await vault.connect(alice).deposit(fid("ew"));
 
       await expect(
         vault.connect(owner).emergencyWithdraw(await usdc.getAddress(), owner.address, TEN)
@@ -630,11 +637,11 @@ describe("Vault protocol (UUPS)", function () {
     it("only NFT owner can stage proof and set metadata", async function () {
       const {vault, nft, usdc, alice, bob} = await loadFixture(deployFixture);
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
-      await vault.connect(alice).deposit(hre.ethers.id("nft-meta"));
+      await vault.connect(alice).deposit(fid("nft-meta"));
       const tokenId = 1n;
 
       await expect(
-        nft.connect(bob).setRedemptionProof(tokenId, "0x01", hre.ethers.id("r"), hre.ethers.id("n"), DIGEST)
+        nft.connect(bob).setRedemptionProof(tokenId, "0x01", fid("r"), fid("n"), DIGEST)
       ).to.be.revertedWith("not owner");
 
       await expect(nft.connect(bob).setMetadataURI(tokenId, "ipfs://x")).to.be.revertedWith(
@@ -648,12 +655,12 @@ describe("Vault protocol (UUPS)", function () {
     it("rejects empty proof / zero nullifier / zero digest", async function () {
       const {vault, nft, usdc, alice} = await loadFixture(deployFixture);
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
-      await vault.connect(alice).deposit(hre.ethers.id("nft-proof"));
+      await vault.connect(alice).deposit(fid("nft-proof"));
       const tokenId = 1n;
-      const root = hre.ethers.id("r");
+      const root = fid("r");
 
       await expect(
-        nft.connect(alice).setRedemptionProof(tokenId, "0x", root, hre.ethers.id("n"), DIGEST)
+        nft.connect(alice).setRedemptionProof(tokenId, "0x", root, fid("n"), DIGEST)
       ).to.be.revertedWith("empty proof");
       await expect(
         nft.connect(alice).setRedemptionProof(tokenId, "0x01", root, hre.ethers.ZeroHash, DIGEST)
@@ -661,17 +668,17 @@ describe("Vault protocol (UUPS)", function () {
       await expect(
         nft
           .connect(alice)
-          .setRedemptionProof(tokenId, "0x01", root, hre.ethers.id("n"), hre.ethers.ZeroHash)
+          .setRedemptionProof(tokenId, "0x01", root, fid("n"), hre.ethers.ZeroHash)
       ).to.be.revertedWith("zero digest");
     });
 
     it("stores and returns redemption proof", async function () {
       const {vault, nft, usdc, alice} = await loadFixture(deployFixture);
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
-      await vault.connect(alice).deposit(hre.ethers.id("nft-get"));
+      await vault.connect(alice).deposit(fid("nft-get"));
       const tokenId = 1n;
-      const root = hre.ethers.id("root-g");
-      const nullifier = hre.ethers.id("null-g");
+      const root = fid("root-g");
+      const nullifier = fid("null-g");
       await nft.connect(alice).setRedemptionProof(tokenId, "0xabcd", root, nullifier, DIGEST);
       const proof = await nft.getRedemptionProof(tokenId);
       expect(proof.proof).to.equal("0xabcd");
@@ -767,7 +774,7 @@ describe("Vault protocol (UUPS)", function () {
       expect(await vault.paused()).to.equal(true);
 
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
-      await expect(vault.connect(alice).deposit(hre.ethers.id("paused"))).to.be
+      await expect(vault.connect(alice).deposit(fid("paused"))).to.be
         .revertedWithCustomError(vault, "EnforcedPause");
 
       await admin.connect(owner).unpauseAll();
@@ -780,7 +787,7 @@ describe("Vault protocol (UUPS)", function () {
       const {admin, vault, owner, alice, usdc} = await loadFixture(adminFixture);
 
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
-      await vault.connect(alice).deposit(hre.ethers.id("pre-upgrade"));
+      await vault.connect(alice).deposit(fid("pre-upgrade"));
       expect(await vault.depositCounter()).to.equal(1);
 
       const Vault = await hre.ethers.getContractFactory("Vault");
@@ -820,7 +827,7 @@ describe("Vault protocol (UUPS)", function () {
     it("emergencyWithdrawFromVault when paused", async function () {
       const {admin, vault, usdc, owner, alice} = await loadFixture(adminFixture);
       await usdc.connect(alice).approve(await vault.getAddress(), TEN);
-      await vault.connect(alice).deposit(hre.ethers.id("admin-ew"));
+      await vault.connect(alice).deposit(fid("admin-ew"));
       await admin.connect(owner).emergencyPauseAll();
 
       const before = await usdc.balanceOf(owner.address);
@@ -850,6 +857,118 @@ describe("Vault protocol (UUPS)", function () {
       await expect(admin.connect(owner).upgradeTreasury(await trImpl.getAddress(), "0x"))
         .to.emit(admin, "ProxyUpgraded")
         .withArgs(await treasury.getAddress(), await trImpl.getAddress());
+    });
+  });
+  describe("Audit fixes", function () {
+    it("[#1] a valid proof for a forged 1-wei leaf cannot redeem a larger deposit", async function () {
+      const {vault, nft, usdc, owner, alice, bob, relayer, rootManager} =
+        await loadFixture(deployFixture);
+      const usdcAddr = await usdc.getAddress();
+      const big = 500n * ONE;
+
+      // Alice pays bob 500 USDC; bob holds the claim NFT but not alice's secret.
+      await usdc.connect(alice).approve(await vault.getAddress(), big);
+      await vault.connect(alice).depositTo(fid("victim-note"), usdcAddr, big, bob.address, "");
+      const victimId = 0n;
+      const victimTokenId = (await vault.deposits(victimId)).tokenId;
+
+      // Bob makes a 1-wei deposit whose (forged) note claims 500 USDC, and has a
+      // sound proof for that forged leaf.
+      const forgedLeaf = fid("forged-500-usdc-note");
+      await usdc.connect(bob).approve(await vault.getAddress(), 1n);
+      await vault.connect(bob).depositTo(forgedLeaf, usdcAddr, 1n, bob.address, "");
+      const forgedVerifier = await (
+        await hre.ethers.getContractFactory("LeafPinnedVerifier")
+      ).deploy(forgedLeaf);
+      await vault.connect(owner).setVerifier(await forgedVerifier.getAddress());
+
+      const root = fid("root-with-forged-leaf");
+      await rootManager.connect(relayer).postRoot(root);
+      await stageProof(nft, bob, victimTokenId, root, fid("forged-nullifier"));
+
+      await expect(vault.connect(bob).redeem(victimId)).to.be.revertedWithCustomError(
+        vault,
+        "InvalidProof"
+      );
+      expect((await vault.deposits(victimId)).redeemed).to.equal(false);
+    });
+
+    it("[#1] redeem passes the deposit's own commitment to the verifier", async function () {
+      const {vault, nft, usdc, owner, alice, relayer, rootManager} = await loadFixture(deployFixture);
+      const leaf = fid("honest-note");
+      const verifier = await (await hre.ethers.getContractFactory("LeafPinnedVerifier")).deploy(leaf);
+      await vault.connect(owner).setVerifier(await verifier.getAddress());
+      const {root, depositId, tokenId} = await depositAndPostRoot(
+        vault, usdc, rootManager, alice, relayer, leaf
+      );
+      await stageProof(nft, alice, tokenId, root, fid("honest-null"));
+      await expect(vault.connect(alice).redeem(depositId)).to.emit(vault, "Redeemed");
+    });
+
+    it("[#1] rejects commitments outside the BN254 scalar field", async function () {
+      const {vault, usdc, alice} = await loadFixture(deployFixture);
+      await usdc.connect(alice).approve(await vault.getAddress(), TEN);
+      await expect(
+        vault.connect(alice).deposit(hre.ethers.toBeHex(SNARK_FIELD, 32))
+      ).to.be.revertedWithCustomError(vault, "InvalidCommitment");
+      await expect(vault.connect(alice).deposit(hre.ethers.toBeHex(SNARK_FIELD - 1n, 32))).to.emit(
+        vault,
+        "Deposit"
+      );
+    });
+
+    it("[#3] mint callback sees the deposit and NFT metadata already written", async function () {
+      const {vault, usdc, alice} = await loadFixture(deployFixture);
+      const receiver = await (
+        await hre.ethers.getContractFactory("DepositInspectingReceiver")
+      ).deploy(await vault.getAddress());
+      const commitment = fid("cei");
+      await usdc.connect(alice).approve(await vault.getAddress(), TEN);
+      await vault
+        .connect(alice)
+        .depositTo(commitment, await usdc.getAddress(), TEN, await receiver.getAddress(), "ipfs://n");
+      expect(await receiver.seenCommitment()).to.equal(commitment);
+      expect(await receiver.seenAmount()).to.equal(TEN);
+      expect(await receiver.seenURI()).to.equal("ipfs://n");
+    });
+
+    it("[#3] claim NFT has no public burn", async function () {
+      const {nft} = await loadFixture(deployFixture);
+      expect(nft.interface.getFunction("burn")).to.equal(null);
+    });
+
+    it("[#3] setVault revokes VAULT_ROLE from the previous vault", async function () {
+      const {nft, vault, owner, bob} = await loadFixture(deployFixture);
+      const role = await nft.VAULT_ROLE();
+      const oldVault = await vault.getAddress();
+      expect(await nft.vault()).to.equal(oldVault);
+
+      await expect(nft.connect(owner).setVault(bob.address))
+        .to.emit(nft, "VaultUpdated")
+        .withArgs(oldVault, bob.address);
+      expect(await nft.hasRole(role, oldVault)).to.equal(false);
+      expect(await nft.hasRole(role, bob.address)).to.equal(true);
+      await expect(nft.connect(owner).setVault(hre.ethers.ZeroAddress)).to.be.revertedWith(
+        "zero vault"
+      );
+    });
+
+    it("[#3] batch pause / unpause skip targets already in that state", async function () {
+      const {owner, vault} = await loadFixture(deployFixture);
+      const Admin = await hre.ethers.getContractFactory("AdminController");
+      const admin = await deployUUPSProxy(Admin, [owner.address]);
+      await admin.setVault(await vault.getAddress());
+      await admin.setPausableContracts([await vault.getAddress()]);
+      await vault.transferOwnership(await admin.getAddress());
+      await admin.acceptVaultOwnership();
+
+      await admin.connect(owner).emergencyPauseAll();
+      await expect(admin.connect(owner).emergencyPauseAll()).to.emit(admin, "ProtocolPaused");
+      expect(await vault.paused()).to.equal(true);
+
+      await admin.connect(owner).unpauseAll();
+      await expect(admin.connect(owner).unpauseAll()).to.emit(admin, "ProtocolUnpaused");
+      expect(await vault.paused()).to.equal(false);
     });
   });
 });
